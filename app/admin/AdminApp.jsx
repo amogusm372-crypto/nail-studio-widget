@@ -329,7 +329,7 @@ export default function AdminApp() {
               </div>
             </label>
             <label>Telegram chat_id владельца
-              <input type="text" value={form.telegram_chat_id} onChange={(e) => set('telegram_chat_id', e.target.value)} placeholder="1102204148" inputMode="numeric" />
+              <input type="text" value={form.telegram_chat_id} onChange={(e) => set('telegram_chat_id', e.target.value)} placeholder="123456789" inputMode="numeric" />
               <span className="hint">Клиент пишет /start боту, бот отвечает его chat_id. Пусто = заявки придут вам.</span>
             </label>
             <label className="full">Приветствие
