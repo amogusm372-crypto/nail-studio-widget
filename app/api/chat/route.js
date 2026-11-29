@@ -266,7 +266,16 @@ function rankModels(ids) {
 }
 
 async function callGroq(apiKey, model, messages) {
-  const request = (json) =>
+  // «Рассуждающие» модели (gpt-oss, qwen3) тратят токены на размышления: просим короткие и даём запас.
+  const thinking = /gpt-oss|qwen3|deepseek-r1/i.test(model);
+  const effort = /gpt-oss/i.test(model);
+  const variants = [
+    { json: true, effort },
+    ...(effort ? [{ json: true, effort: false }] : []),
+    { json: false, effort: false },
+  ];
+
+  const request = (v) =>
     fetchWithTimeout(
       `${GROQ_BASE_URL}/chat/completions`,
       {
@@ -278,23 +287,22 @@ async function callGroq(apiKey, model, messages) {
         body: JSON.stringify({
           model,
           temperature: 0.5,
-          max_tokens: 500,
+          max_tokens: thinking ? 1500 : 500,
           messages,
-          ...(json ? { response_format: { type: 'json_object' } } : {}),
+          ...(v.json ? { response_format: { type: 'json_object' } } : {}),
+          ...(v.effort ? { reasoning_effort: 'low' } : {}),
         }),
       },
       TIMEOUTS_MS.groq,
     );
 
-  let res = await request(true);
+  let res;
   let errBody = '';
-  if (!res.ok) {
-    errBody = await res.text().catch(() => '');
-    // Модель не умеет JSON-режим (или не смогла собрать JSON): повторяем обычным запросом.
-    if (res.status === 400 && /response_format|json/i.test(errBody)) {
-      res = await request(false);
-      errBody = res.ok ? '' : await res.text().catch(() => '');
-    }
+  for (const v of variants) {
+    res = await request(v);
+    errBody = res.ok ? '' : await res.text().catch(() => '');
+    // Модель не принимает JSON-режим или reasoning_effort: повторяем попроще.
+    if (res.ok || !(res.status === 400 && /response_format|json|reasoning/i.test(errBody))) break;
   }
 
   if (!res.ok) {
