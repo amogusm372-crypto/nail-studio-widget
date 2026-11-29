@@ -65,13 +65,13 @@ export async function POST(req) {
   let text = '';
   let finalUrl = url;
   if (pasted.length >= 80) {
-    text = pasted.slice(0, 9000);
+    text = pasted.slice(0, 6000);
   } else {
     if (!url) return json({ error: 'Укажите URL сайта или вставьте текст' }, 400);
     try {
       const page = await fetchPageText(url);
       finalUrl = page.finalUrl;
-      text = extractPage(page.html);
+      text = extractPage(page.html, { maxChars: 5000 });
     } catch (error) {
       return json({ error: String(error?.message ?? error) }, 422);
     }
@@ -89,9 +89,9 @@ export async function POST(req) {
 
   let out;
   try {
-    out = await groqJson({ system: SYSTEM, user: `Текст сайту (дані):\n<<<\n${text}\n>>>`, maxTokens: 1500 });
+    out = await groqJson({ system: SYSTEM, user: `Текст сайту (дані):\n<<<\n${text}\n>>>`, maxTokens: 1300 });
   } catch (error) {
-    return json({ error: `ИИ не справился: ${String(error?.message ?? error)}` }, 502);
+    return json({ error: `ИИ не справился: ${String(error?.message ?? error)}` }, error?.rateLimited ? 429 : 502);
   }
 
   const draft = sanitizeDraft(out, { url: finalUrl });
