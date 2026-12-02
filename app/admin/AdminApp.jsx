@@ -251,6 +251,18 @@ export default function AdminApp() {
   const link = (c) => `${origin}/w/${c.slug || c.id}`;
   const code = (c) =>
     `<script src="${origin}/widget.js" data-client="${c.slug}" data-color="${c.accent_color || '#f97316'}" async></script>`;
+  const installUrl = (c) => `${origin}/install.html?c=${encodeURIComponent(c.slug)}&color=${encodeURIComponent(c.accent_color || '#f97316')}`;
+  const clientMessage = (c) =>
+    [
+      `Добрий день! Ваш ІІ-адміністратор «${c.business_name}» готовий.`,
+      '',
+      `Чат: ${link(c)}`,
+      'Це посилання можна поставити в шапку Instagram («Записатися онлайн»), у Telegram чи на візитку.',
+      '',
+      `Якщо хочете кнопку чату прямо на вашому сайті, ось інструкція з готовим кодом (5 хвилин, або перешліть веб-майстру): ${installUrl(c)}`,
+      '',
+      'Заявки приходитимуть вам у Telegram. Якщо щось не працює, напишіть мені.',
+    ].join('\n');
   const doCopy = async (text, label) => {
     await copyText(text);
     notify(`${label} скопировано`);
@@ -388,6 +400,7 @@ export default function AdminApp() {
                     {c.slug && <a className="btn sm" href={link(c)} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>Открыть</a>}
                     {c.slug && <button className="btn sm" onClick={() => doCopy(link(c), 'Ссылка')}>Скопировать ссылку</button>}
                     {c.slug && <button className="btn sm" onClick={() => doCopy(code(c), 'Код')}>Скопировать код для сайта</button>}
+                    {c.slug && <button className="btn sm primary" onClick={() => doCopy(clientMessage(c), 'Сообщение клиенту')}>Сообщение клиенту</button>}
                   </div>
                 </td>
               </tr>

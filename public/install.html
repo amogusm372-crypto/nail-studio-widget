@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Підключення чату до сайту</title>
+  <style>
+    :root { --bg:#f4f5f7; --card:#fff; --text:#1d2129; --muted:#667085; --line:#e4e7ec; --accent:#f97316; --code:#0f172a; }
+    @media (prefers-color-scheme: dark) { :root { --bg:#0b0d12; --card:#12151c; --text:#e8eaf0; --muted:#8b93a7; --line:#232938; --code:#05070b; } }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+    .wrap { max-width:720px; margin:0 auto; padding:24px 16px 80px; }
+    h1 { font-size:24px; margin:8px 0 4px; }
+    h2 { font-size:18px; margin:0 0 10px; }
+    .lead { color:var(--muted); margin:0 0 20px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 18px; margin-bottom:14px; }
+    pre { background:var(--code); color:#e2e8f0; padding:14px; border-radius:10px; overflow-x:auto; font-size:13.5px; margin:0 0 10px; white-space:pre-wrap; word-break:break-all; }
+    button.copy { background:var(--accent); color:#fff; border:0; border-radius:10px; padding:11px 16px; font-size:15px; font-weight:600; cursor:pointer; }
+    button.copy.done { background:#16a34a; }
+    details { border-top:1px solid var(--line); padding:10px 0; }
+    details:first-of-type { border-top:0; }
+    summary { cursor:pointer; font-weight:600; }
+    ol, ul { margin:8px 0 0; padding-left:22px; }
+    li { margin:4px 0; }
+    .note { color:var(--muted); font-size:14px; }
+    .warn { background:#fff7ed; border:1px solid #fdba74; color:#7c2d12; border-radius:10px; padding:12px 14px; }
+    a { color:var(--accent); }
+    code { background:rgba(127,127,127,.18); padding:1px 6px; border-radius:5px; font-size:.92em; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Підключення чату до сайту</h1>
+  <p class="lead">Це займе 5 хвилин. Потрібно один раз вставити короткий код на сайт. Якщо не хочете самі, перешліть цю сторінку веб-майстру.</p>
+
+  <div id="bad" class="warn" hidden>Посилання неповне або пошкоджене. Попросіть того, хто вас підключає, надіслати його ще раз.</div>
+
+  <div id="main">
+    <div class="card">
+      <h2>1. Ваш код</h2>
+      <pre id="code"></pre>
+      <button class="copy" id="copyBtn" type="button">Скопіювати код</button>
+      <p class="note" style="margin:10px 0 0">Код однаковий для всіх сторінок. Його потрібно вставити <b>один раз</b> у загальний шаблон сайту, перед закриваючим тегом <code>&lt;/body&gt;</code>.</p>
+    </div>
+
+    <div class="card">
+      <h2>2. Куди вставити</h2>
+      <p class="note" style="margin-top:0">Назви пунктів меню в конструкторах іноді змінюються, шукайте схожі. На деяких безкоштовних тарифах вставка свого коду недоступна.</p>
+
+      <details>
+        <summary>Tilda</summary>
+        <ol>
+          <li>Відкрийте проєкт → <b>Налаштування сайту</b> → <b>Ще</b> (або «Додатково»).</li>
+          <li>Знайдіть поле для HTML-коду (вставка в <code>BODY</code>, якщо є) і вставте код.</li>
+          <li>Якщо такого поля немає, додайте внизу сторінки блок <b>HTML</b> (T123) і вставте код туди, на кожній сторінці, де потрібен чат.</li>
+          <li>Натисніть <b>Опублікувати</b>.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>WordPress</summary>
+        <ol>
+          <li>Встановіть безкоштовний плагін <b>WPCode</b> (або «Insert Headers and Footers»).</li>
+          <li>Відкрийте плагін → розділ для коду у <b>Footer</b> (перед <code>&lt;/body&gt;</code>).</li>
+          <li>Вставте код і збережіть.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>Wix</summary>
+        <ol>
+          <li><b>Налаштування</b> → <b>Custom Code</b> («Власний код») → <b>Add Custom Code</b>.</li>
+          <li>Вставте код, оберіть <b>Всі сторінки</b> і розташування <b>Body – end</b>.</li>
+          <li>Збережіть і опублікуйте сайт. Ця функція зазвичай потребує платного тарифу.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>Shopify</summary>
+        <ol>
+          <li><b>Online Store</b> → <b>Themes</b> → <b>Edit code</b>.</li>
+          <li>Відкрийте файл <code>theme.liquid</code>, знайдіть <code>&lt;/body&gt;</code> і вставте код безпосередньо перед ним.</li>
+          <li>Збережіть.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>Сайт, який робив програміст</summary>
+        <ol>
+          <li>Відкрийте загальний шаблон сторінки (footer/layout).</li>
+          <li>Вставте код перед <code>&lt;/body&gt;</code>.</li>
+        </ol>
+      </details>
+
+      <details>
+        <summary>Інший конструктор або немає місця для коду</summary>
+        <p style="margin:8px 0 0">Не страшно: просто додайте на сайт кнопку «Записатися онлайн» з посиланням на чат (розділ 4 нижче).</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>3. Як перевірити</h2>
+      <ul>
+        <li>Оновіть сайт (на комп’ютері <b>Ctrl+F5</b>).</li>
+        <li>Внизу праворуч має з’явитися кругла кнопка чату, а через 10 секунд над нею спливе привітання.</li>
+        <li>Натисніть кнопку, напишіть тестове повідомлення з номером телефону: заявка прийде вам у Telegram.</li>
+      </ul>
+      <p class="note">Не з’явилося? Перевірте, що код вставлений саме перед <code>&lt;/body&gt;</code> і сайт опубліковано, і напишіть тому, хто вас підключав.</p>
+    </div>
+
+    <div class="card">
+      <h2>4. Чат без коду: просто посилання</h2>
+      <p style="margin-top:0">Посилання на ваш чат можна поставити в шапку Instagram («Записатися онлайн»), у Telegram чи на візитку:</p>
+      <pre id="link"></pre>
+      <button class="copy" id="copyLink" type="button">Скопіювати посилання</button>
+    </div>
+
+    <div class="card">
+      <h2>Як прибрати чат</h2>
+      <p style="margin:0">Видаліть вставлений рядок коду зі свого сайту, і кнопка зникне. Більше нічого змінювати не треба.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var slug = (q.get('c') || '').trim().toLowerCase();
+  var color = (q.get('color') || '').trim();
+  if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(slug)) {
+    document.getElementById('bad').hidden = false;
+    document.getElementById('main').hidden = true;
+    return;
+  }
+  if (!/^#[0-9a-f]{6}$/i.test(color)) color = '#f97316';
+
+  var code = '<script src="' + location.origin + '/widget.js" data-client="' + slug + '" data-color="' + color + '" async><\/script>';
+  var link = location.origin + '/w/' + slug;
+  document.getElementById('code').textContent = code;
+  document.getElementById('link').textContent = link;
+  document.documentElement.style.setProperty('--accent', color);
+
+  function copy(text, btn, label) {
+    function done() { btn.textContent = 'Скопійовано ✓'; btn.classList.add('done'); setTimeout(function () { btn.textContent = label; btn.classList.remove('done'); }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(text).then(done, fallback); } else { fallback(); }
+    function fallback() {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove();
+    }
+  }
+  document.getElementById('copyBtn').onclick = function () { copy(code, this, 'Скопіювати код'); };
+  document.getElementById('copyLink').onclick = function () { copy(link, this, 'Скопіювати посилання'); };
+})();
+</script>
+</body>
+</html>
